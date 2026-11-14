@@ -28,6 +28,7 @@
 	      type="text/css"/>
 	<link rel="stylesheet"
 	      href="~/css/@Html.Raw($"{ViewBag.ForumCss}.css?v={ViewBag.CdvVersion}")"/>
+	<link rel="stylesheet" type="text/css" href="~/css/website-icons.min.css" asp-append-version="true"/>
 	@await RenderSectionAsync("StyleSheets", required: false)
 	<link rel="preload" href="~/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin/>
 	<script src="~/js/themeSelector.min.js"></script>

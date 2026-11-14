@@ -25,6 +25,15 @@
         ("PostgreSQL", "~/images/server/postgresql.png", "For PostgreSQL", Model.ReleasePostgreSqlInstall, Model.ReleasePostgreSqlInstallDownloads, Model.ReleasePostgreSqlUpgrade, Model.ReleasePostgreSqlUpgradeDownloads),
         ("SQLite", "~/images/server/sqlite.svg", "For SQLite", Model.ReleaseSqliteInstall, Model.ReleaseSqliteInstallDownloads, Model.ReleaseSqliteUpgrade, Model.ReleaseSqliteUpgradeDownloads)
     };
+
+    // the mojoPortal editions (one package for each)
+    var mojoPortalEditions = new Dictionary<string, (string Name, string Logo)>
+    {
+        ["mssql"] = ("MS SQL Server", "~/images/server/mssql.svg"),
+        ["mysql"] = ("MySQL", "~/images/server/mysql.png"),
+        ["pgsql"] = ("PostgreSQL", "~/images/server/postgresql.png"),
+        ["sqlite"] = ("SQLite", "~/images/server/sqlite.svg")
+    };
 }
 
 <div class="px-3 py-3 pt-md-5 pb-md-4 mx-auto text-center">
@@ -202,7 +211,39 @@
                     </div>
                 </div>
             </div>
-            <div class="col-lg-6">
+            @if (Model.ReleaseMojoPortalPackages.Count > 0)
+            {
+                <div class="col-lg-6 d-flex flex-column">
+                    <h2 class="h4 mb-3"><i class="fa-solid fa-puzzle-piece text-primary me-2"></i>mojoPortal Module</h2>
+                    <div class="card shadow-sm flex-grow-1">
+                        <div class="card-body">
+                            <h3 class="h5 card-title">@Model.ReleaseMojoPortalTitle</h3>
+                            <p class="card-text text-body-secondary">
+                                Forum feature for the <a href="https://www.mojoportal.com" target="_blank">mojoPortal</a> CMS 4.x,
+                                with the mojoPortal login, users and roles. Download the package for the database of your mojoPortal edition.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                @foreach (var package in Model.ReleaseMojoPortalPackages)
+                                {
+                                    var edition = mojoPortalEditions[package.Edition];
+
+                                    <a class="btn btn-primary d-flex align-items-center" href="@package.Url" title="YAF.NET for mojoPortal (@edition.Name)">
+                                        <span class="bg-white rounded-1 d-inline-flex align-items-center justify-content-center me-2" style="width:1.6em;height:1.6em">
+                                            <img src="@Url.Content(edition.Logo)" alt="" style="max-width:1.3em;max-height:1.3em" />
+                                        </span>
+                                        @edition.Name
+                                        <span class="badge text-bg-light ms-2">@package.Downloads</span>
+                                    </a>
+                                }
+                            </div>
+                            <a class="btn btn-outline-secondary mb-1" href="@Model.ReleaseMojoPortalSource">
+                                <i class="fa-solid fa-code me-1"></i>Source
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+            <div class="col-12">
                 <h2 class="h4 mb-3"><i class="fa-solid fa-code text-primary me-2"></i>Source &amp; Samples</h2>
                 <div class="list-group shadow-sm">
                     <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3" href="@Model.ReleaseSource">

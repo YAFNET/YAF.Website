@@ -87,6 +87,25 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
     /// <value>The release DNN title.</value>
     [BindProperty]
     public string ReleaseDnnTitle { get; set; }
+    /// <summary>
+    /// Gets or sets the release mojoPortal title.
+    /// </summary>
+    /// <value>The release mojoPortal title.</value>
+    [BindProperty]
+    public string ReleaseMojoPortalTitle { get; set; }
+
+    /// <summary>
+    /// Gets or sets the release mojoPortal source.
+    /// </summary>
+    /// <value>The release mojoPortal source.</value>
+    [BindProperty]
+    public string ReleaseMojoPortalSource { get; set; }
+
+    /// <summary>
+    /// Gets the release mojoPortal packages, one for each mojoPortal edition (mssql, mysql, pgsql, sqlite).
+    /// </summary>
+    /// <value>The release mojoPortal packages.</value>
+    public List<(string Edition, string Url, string Downloads)> ReleaseMojoPortalPackages { get; } = [];
 
     /// <summary>
     /// Gets or sets the release sample application title.
@@ -321,6 +340,7 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
         }
 
         await this.GetDnnReleasesAsync(githubClient);
+        await this.GetMojoPortalReleasesAsync(githubClient);
 
         await this.GetSampleApplicationReleasesAsync(sampleAppReleases);
 
@@ -493,6 +513,48 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
         ReleaseDnnInstallDownloads = $"{dnnRelease.Assets[1].DownloadCount} downloads";
         ReleaseDnnSource = dnnRelease.Assets[0].BrowserDownloadUrl;
         ReleaseDnnTitle = dnnRelease.Name;
+    }
+    /// <summary>
+    /// Gets the mojoPortal releases.
+    /// </summary>
+    /// <param name="githubClient">The GitHub client.</param>
+    private async Task GetMojoPortalReleasesAsync(GitHubClient githubClient)
+    {
+        Release mojoPortalRelease;
+
+        if (this.Get<IDataCache>().Get("MojoPortalRelease") == null)
+        {
+            try
+            {
+                mojoPortalRelease = await githubClient.Repository.Release.GetLatest("YAFNET", "YAFNET-mojoPortal");
+            }
+            catch (NotFoundException)
+            {
+                // no release yet, the module is not shown
+                return;
+            }
+
+            this.Get<IDataCache>().Set("MojoPortalRelease", mojoPortalRelease);
+        }
+        else
+        {
+            mojoPortalRelease = this.Get<IDataCache>().Get("MojoPortalRelease").ToType<Release>();
+        }
+
+        ReleaseMojoPortalTitle = mojoPortalRelease.Name;
+        ReleaseMojoPortalSource = mojoPortalRelease.ZipballUrl;
+
+        // one package for each mojoPortal edition: YAF-mojoPortal-v<version>-<edition>.zip
+        foreach (var edition in new[] { "mssql", "mysql", "pgsql", "sqlite" })
+        {
+            var asset = mojoPortalRelease.Assets.FirstOrDefault(
+                a => a.Name.EndsWith($"-{edition}.zip", StringComparison.OrdinalIgnoreCase));
+
+            if (asset != null)
+            {
+                ReleaseMojoPortalPackages.Add((edition, asset.BrowserDownloadUrl, $"{asset.DownloadCount} downloads"));
+            }
+        }
     }
 
     /// <summary>
