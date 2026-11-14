@@ -13,6 +13,7 @@
 	},
 	"homepage": "https://github.com/YAFNET/YAF.Website#readme",
 	"devDependencies": {
+		"@fortawesome/fontawesome-free": "^7.3.1",
 		"@tsconfig/recommended": "^1.0.14",
 		"terser-webpack-plugin": "^5.6.1",
 		"ts-loader": "^9.6.2",
@@ -29,6 +30,7 @@
 	},
 	"scripts": {
 		"build-codemirror": "webpack",
+		"fontAwesomeIcons": "node fontawesome-icons.js",
 		"updatePackages": "set npm_config_allow_scripts=&& npm-check -y"
 	}
 }
