@@ -399,3 +399,5 @@ FodyWeavers.xsd
 /YAF.Website/wwwroot/uploads
 /YAF.Website/Properties
 YAF.Website/package-lock.json
+YAF.Website/wwwroot/ads.txt
+YAF.Website/appsettings.json

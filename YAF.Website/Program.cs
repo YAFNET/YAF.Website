@@ -51,7 +51,7 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AddAreaPageRoute("Forums", "/SiteMap", "/Sitemap.xml");
 }).AddYafRazorPages(builder.Environment);
 
-builder.Services.AddYafCore(builder.Configuration, "/, /Forums, /Forums/Board");
+builder.Services.AddYafCore(builder.Configuration, "/, /Forums");
 
 var app = builder.Build();
 
