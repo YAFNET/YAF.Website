@@ -67,13 +67,19 @@ services:
     container_name: yafnet
     volumes:
       - sqlite-data:/data
+      - yaf-uploads:/app/wwwroot/uploads
+      - yaf-images:/app/wwwroot/images
+      - yaf-backups:/app/App_Data/Backups
     ports:
       - "8001:89"
     networks:
       - dev
 
 volumes:
-  sqlite-data:</code></pre>
+  sqlite-data:
+  yaf-uploads:
+  yaf-images:
+  yaf-backups:</code></pre>
     </div>
 
     <!-- SQL Server -->
@@ -96,8 +102,13 @@ services:
     environment:
       - ConnectionStrings__DefaultConnection=data source=sql-server-db;Initial Catalog=yaf;User Id=sa;Password=MyPass@@word;TrustServerCertificate=true
       - BoardConfiguration__ConnectionProviderName=Microsoft.Data.SqlClient
+      - BoardConfiguration__SqlServerBackupFolder=/var/opt/mssql/backup
       - ASPNETCORE_URLS=http://+:89
     container_name: yafnet
+    volumes:
+      - yaf-uploads:/app/wwwroot/uploads
+      - yaf-images:/app/wwwroot/images
+      - yaf-backups:/app/App_Data/Backups
     ports:
       - "8001:89"
     networks:
@@ -106,11 +117,15 @@ services:
   sql-server-db:
     container_name: sql-server-db
     image: mcr.microsoft.com/mssql/server:2025-latest
+    depends_on:
+      sql-server-backup-init:
+        condition: service_completed_successfully
     environment:
       - MSSQL_SA_PASSWORD=MyPass@@word
       - ACCEPT_EULA=Y
     volumes:
       - mssql-data:/var/opt/mssql
+      - yaf-backups:/var/opt/mssql/backup
     healthcheck:
       test: >
         /opt/mssql-tools18/bin/sqlcmd
@@ -122,6 +137,16 @@ services:
       start_period: 30s
     networks:
       - dev
+
+  sql-server-backup-init:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    user: root
+    volumes:
+      - yaf-backups:/backup
+    entrypoint: /bin/bash -c "chown 10001:0 /backup &amp;&amp; chmod 775 /backup"
+    networks:
+      - dev
+    restart: "no"
 
   sql-server-init:
     image: mcr.microsoft.com/mssql/server:2025-latest
@@ -138,7 +163,10 @@ services:
     restart: "no"
 
 volumes:
-  mssql-data:</code></pre>
+  mssql-data:
+  yaf-uploads:
+  yaf-images:
+  yaf-backups:</code></pre>
         <p>Save the init script as <code>docker/yaf-sqlserver/create-db.sh</code> next to the compose file:</p>
         <pre class="bg-body-tertiary p-3 rounded"><code class="language-yaml">#!/bin/bash
 set -e
@@ -178,6 +206,10 @@ services:
       - BoardConfiguration__ConnectionProviderName=MySql.Data.MySqlClient
       - ASPNETCORE_URLS=http://+:89
     container_name: yafnet
+    volumes:
+      - yaf-uploads:/app/wwwroot/uploads
+      - yaf-images:/app/wwwroot/images
+      - yaf-backups:/app/App_Data/Backups
     ports:
       - "8001:89"
     networks:
@@ -215,7 +247,10 @@ services:
     restart: "no"
 
 volumes:
-  mysql-data:</code></pre>
+  mysql-data:
+  yaf-uploads:
+  yaf-images:
+  yaf-backups:</code></pre>
         <p>Save the init script as <code>docker/yaf-mysql/create-db.sh</code> next to the compose file:</p>
         <pre class="bg-body-tertiary p-3 rounded"><code class="language-yaml">#!/bin/bash
 set -e
@@ -249,6 +284,10 @@ services:
       - BoardConfiguration__ConnectionProviderName=Npgsql Data Provider
       - ASPNETCORE_URLS=http://+:89
     container_name: yafnet
+    volumes:
+      - yaf-uploads:/app/wwwroot/uploads
+      - yaf-images:/app/wwwroot/images
+      - yaf-backups:/app/App_Data/Backups
     ports:
       - "8001:89"
     networks:
@@ -287,7 +326,10 @@ services:
     restart: "no"
 
 volumes:
-  postgresql-data:</code></pre>
+  postgresql-data:
+  yaf-uploads:
+  yaf-images:
+  yaf-backups:</code></pre>
         <p>Save the init script as <code>docker/yaf-postgresql/create-db.sh</code> next to the compose file:</p>
 <pre class="bg-body-tertiary p-3 rounded"><code>#!/bin/sh
 set -e
@@ -302,6 +344,25 @@ psql -h "postgres-db" -U postgres \
     <h4 class="alert-heading">Change the default password</h4>
     <p class="mb-0">
         The examples use <code>MyPass@@word</code>. Replace it with your own strong password <strong>everywhere</strong> it appears in the file before you start the containers.
+    </p>
+</div>
+<div class="alert alert-info">
+    <h4 class="alert-heading">Your data is stored in volumes</h4>
+    <p>Everything the forum needs to keep is stored in named volumes, so it survives <code>docker compose down</code> and updates:</p>
+    <ul class="mb-0">
+        <li>the database (<code>sqlite-data</code>, <code>mssql-data</code>, <code>mysql-data</code> or <code>postgresql-data</code>),</li>
+        <li><code>yaf-uploads</code>: the uploaded files (attachments),</li>
+        <li><code>yaf-images</code>: avatars, logos, category, forum and medal images,</li>
+        <li><code>yaf-backups</code>: the database backups of <em>Admin &gt; Database &gt; Backup</em> (with SQL Server shared with the database container, because SQL Server writes the backup file itself).</li>
+    </ul>
+</div>
+<div class="alert alert-warning">
+    <h4 class="alert-heading">Updating an older compose file?</h4>
+    <p class="mb-0">
+        Compose files from before YAF.NET v4.0.12 stored the uploads and images inside the container, an update deleted them.
+        Copy them out of the running container first (<code>docker cp yafnet:/app/wwwroot/uploads ./uploads</code>, the same for <code>images</code>),
+        add the volumes, run <code>docker compose up -d</code> and copy them back (<code>docker cp ./uploads/. yafnet:/app/wwwroot/uploads/</code>).
+        See <a href="https://github.com/YAFNET/YAFNET/wiki/Upgrade-YAF.NET-v4.x.x#docker" target="_blank">Upgrade YAF.NET v4 - Docker</a>.
     </p>
 </div>
 <p>
