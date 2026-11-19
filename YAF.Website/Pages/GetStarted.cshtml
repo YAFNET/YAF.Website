@@ -53,7 +53,7 @@
     <!-- SQLite -->
     <div class="tab-pane fade show active" id="sqlite" role="tabpanel" aria-labelledby="sqlite-tab">
         <p>A single container. The database file is stored in the <code>sqlite-data</code> volume, so it survives container updates.</p>
-        <pre class="bg-body-tertiary p-3 rounded"><code class="language-yaml">networks:
+        <pre class="p-3 rounded"><code class="language-yaml">networks:
   dev:
     driver: bridge
 
@@ -87,7 +87,7 @@ volumes:
         <p>
             Runs Microsoft SQL Server next to the forum. A one-time <code>sql-server-init</code> container creates the <code>yaf</code> database before the forum starts.
         </p>
-        <pre class="bg-body-tertiary p-3 rounded"><code class="language-yaml">networks:
+        <pre class="p-3 rounded"><code class="language-yaml">networks:
   dev:
     driver: bridge
 
@@ -168,7 +168,7 @@ volumes:
   yaf-images:
   yaf-backups:</code></pre>
         <p>Save the init script as <code>docker/yaf-sqlserver/create-db.sh</code> next to the compose file:</p>
-        <pre class="bg-body-tertiary p-3 rounded"><code class="language-yaml">#!/bin/bash
+        <pre class="p-3 rounded"><code class="language-yaml">#!/bin/bash
 set -e
 
 /opt/mssql-tools18/bin/sqlcmd \
@@ -189,7 +189,7 @@ END
         <p>
             Runs MariaDB (MySQL compatible) next to the forum. A one-time <code>mariadb-init</code> container creates the <code>yaf</code> database before the forum starts.
         </p>
-        <pre class="bg-body-tertiary p-3 rounded"><code class="language-yaml">networks:
+        <pre class="p-3 rounded"><code class="language-yaml">networks:
   dev:
     driver: bridge
 
@@ -252,7 +252,7 @@ volumes:
   yaf-images:
   yaf-backups:</code></pre>
         <p>Save the init script as <code>docker/yaf-mysql/create-db.sh</code> next to the compose file:</p>
-        <pre class="bg-body-tertiary p-3 rounded"><code class="language-yaml">#!/bin/bash
+        <pre class="p-3 rounded"><code class="language-yaml">#!/bin/bash
 set -e
 
 mariadb \
@@ -267,7 +267,7 @@ mariadb \
         <p>
             Runs PostgreSQL next to the forum. A one-time <code>postgres-init</code> container creates the <code>yaf</code> database before the forum starts.
         </p>
-        <pre class="bg-body-tertiary p-3 rounded"><code class="language-yaml">networks:
+        <pre class="p-3 rounded"><code class="language-yaml">networks:
   dev:
     driver: bridge
 
@@ -331,7 +331,7 @@ volumes:
   yaf-images:
   yaf-backups:</code></pre>
         <p>Save the init script as <code>docker/yaf-postgresql/create-db.sh</code> next to the compose file:</p>
-<pre class="bg-body-tertiary p-3 rounded"><code>#!/bin/sh
+<pre class="p-3 rounded"><code>#!/bin/sh
 set -e
 
 psql -h "postgres-db" -U postgres \
@@ -376,7 +376,7 @@ psql -h "postgres-db" -U postgres \
     <span class="badge text-bg-primary me-2">3</span>Start the Forum
 </h2>
 <p>Open a terminal in the folder with your <code>docker-compose.yml</code> and run:</p>
-<pre class="bg-body-tertiary p-3 rounded"><code>docker compose up -d</code></pre>
+<pre class="p-3 rounded"><code>docker compose up -d</code></pre>
 <p>
     Docker downloads the images and starts the containers. With SQL Server, MySQL or PostgreSQL the forum waits until the database is ready, which can take up to a minute on the first start.
 </p>
@@ -403,7 +403,7 @@ psql -h "postgres-db" -U postgres \
 <p>
     YAF.NET sends mails for registrations, password resets and notifications. Add your mail server to the <code>environment</code> section of the <code>yafnet</code> service:
 </p>
-<pre class="bg-body-tertiary p-3 rounded"><code>      - MailConfiguration__Host=smtp.example.com
+<pre class="p-3 rounded"><code>      - MailConfiguration__Host=smtp.example.com
       - MailConfiguration__Port=587
       - MailConfiguration__UserName=your-user
       - MailConfiguration__Password=your-password</code></pre>
