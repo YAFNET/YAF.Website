@@ -9,7 +9,8 @@
         ("MS SQL Server", "~/images/server/mssql.svg", "For MS SQL Server / Express (2012 or above)", Model.ReleaseMsSqlCoreUrl, Model.ReleaseMsSqlCoreDownloads, "YAFNET.Data.SqlServer"),
         ("MySQL", "~/images/server/mysql.png", "For MySQL and MariaDB", Model.ReleaseMySqlCoreUrl, Model.ReleaseMySqlCoreDownloads, "YAFNET.Data.MySQL"),
         ("PostgreSQL", "~/images/server/postgresql.png", "For PostgreSQL", Model.ReleasePostgreSqlCoreUrl, Model.ReleasePostgreSqlCoreDownloads, "YAFNET.Data.PostgreSQL"),
-        ("SQLite", "~/images/server/sqlite.svg", "For SQLite, no separate database server needed", Model.ReleaseSqliteCoreUrl, Model.ReleaseSqliteCoreDownloads, "YAFNET.Data.Sqlite")
+        ("SQLite", "~/images/server/sqlite.svg", "For SQLite (System.Data.SQLite), no separate database server needed", Model.ReleaseSqliteCoreUrl, Model.ReleaseSqliteCoreDownloads, "YAFNET.Data.Sqlite"),
+        ("SQLite (Microsoft.Data.Sqlite)", "~/images/server/sqlite.svg", "For SQLite on ARM64 (Windows on ARM, Apple silicon, Raspberry Pi), same database file", Model.ReleaseSqliteDataCoreUrl, Model.ReleaseSqliteDataCoreDownloads, "YAFNET.Data.Sqlite.Data")
     };
 
     var nugetPackages = new (string Id, string Description)[]
@@ -87,8 +88,8 @@
         </div>
 
         <h2 class="h4 mb-3"><i class="fa-solid fa-box-archive text-primary me-2"></i>Install / Upgrade Packages</h2>
-        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4 mb-5">
-            @foreach (var package in corePackages)
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-5 g-4 mb-5">
+            @foreach (var package in corePackages.Where(p => p.Url != null))
             {
                 <div class="col">
                     <div class="card h-100 shadow-sm">
@@ -109,6 +110,57 @@
                     </div>
                 </div>
             }
+        </div>
+
+        <h2 class="h4 mb-3"><i class="fa-solid fa-puzzle-piece text-primary me-2"></i>Integrations &amp; Themes</h2>
+        <div class="row g-4 mb-5">
+            <div class="col-lg-6 d-flex flex-column">
+                <div class="card shadow-sm flex-grow-1">
+                    <div class="card-body d-flex flex-column">
+                        <h3 class="h5 card-title">Umbraco Plugin</h3>
+                        <p class="card-text text-body-secondary">
+                            Runs YAF.NET inside an <a href="https://umbraco.com" target="_blank">Umbraco</a> 18 site at <code>/Forums</code>,
+                            with single sign-on through Umbraco Members: members log in once on the site and are logged in to the forum.
+                        </p>
+                        <pre class="bg-body-tertiary rounded p-2 small mb-3"><code>dotnet add package YAFNET.Umbraco.Forums</code></pre>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-auto">
+                            <a class="btn btn-primary" href="https://nuget.org/packages/YAFNET.Umbraco.Forums" target="_blank">
+                                <i class="fa-solid fa-cubes me-1"></i>NuGet
+                            </a>
+                            <a class="btn btn-outline-secondary" href="https://github.com/YAFNET/YAFNET/wiki/Umbraco-Integration" target="_blank">
+                                <i class="fa-solid fa-book me-1"></i>Documentation
+                            </a>
+                            <a class="btn btn-outline-secondary" href="https://github.com/YAFNET/YAF.Umbraco.Plugins.Forums" target="_blank">
+                                <i class="fa-brands fa-github me-1"></i>Source
+                            </a>
+                            <img src="https://img.shields.io/nuget/v/YAFNET.Umbraco.Forums.svg" alt="YAFNET.Umbraco.Forums" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 d-flex flex-column">
+                <div class="card shadow-sm flex-grow-1">
+                    <div class="card-body d-flex flex-column">
+                        <h3 class="h5 card-title">Theme Kit</h3>
+                        <p class="card-text text-body-secondary">
+                            Create and build your own themes without the forum source code: the SASS sources of all themes of YAF.NET
+                            and a command line tool to create and build them. Use the kit version of your forum version.
+                        </p>
+                        <pre class="bg-body-tertiary rounded p-2 small mb-3"><code>npm install --save-dev @@yafnet/theme-kit
+npx yafnet-theme new mytheme --from cosmo
+npx yafnet-theme build</code></pre>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-auto">
+                            <a class="btn btn-primary" href="https://www.npmjs.com/package/@@yafnet/theme-kit" target="_blank">
+                                <i class="fa-brands fa-npm me-1"></i>npm
+                            </a>
+                            <a class="btn btn-outline-secondary" href="https://github.com/YAFNET/YAFNET/wiki/Customization#create-a-theme-with-the-theme-kit" target="_blank">
+                                <i class="fa-solid fa-book me-1"></i>Documentation
+                            </a>
+                            <img src="https://img.shields.io/npm/v/@@yafnet/theme-kit.svg" alt="@@yafnet/theme-kit" />
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="row g-4">
@@ -199,7 +251,7 @@
                     <div class="card-body">
                         <h3 class="h5 card-title">@Model.ReleaseDnnTitle</h3>
                         <p class="card-text text-body-secondary">
-                            Forum module for DNN (DotNetNuke) CMS v10.04.01 or above, for MS SQL Server (2012 or above).
+                            Forum module for <a href="https://github.com/dnnsoftware/Dnn.Platform" target="_blank">DNN (DotNetNuke)</a> CMS v10.04.01 or above, for MS SQL Server (2012 or above).
                         </p>
                         <a class="btn btn-primary me-2 mb-1" href="@Model.ReleaseDnnInstall">
                             <i class="fa-solid fa-download me-1"></i>Install / Upgrade

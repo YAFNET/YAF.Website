@@ -319,6 +319,20 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
     public string ReleaseSqliteCoreDownloads { get; set; }
 
     /// <summary>
+    /// Gets or sets the release sqlite (Microsoft.Data.Sqlite) core URL.
+    /// </summary>
+    /// <value>The release sqlite (Microsoft.Data.Sqlite) core URL.</value>
+    [BindProperty]
+    public string ReleaseSqliteDataCoreUrl { get; set; }
+
+    /// <summary>
+    /// Gets or sets the release sqlite (Microsoft.Data.Sqlite) core downloads.
+    /// </summary>
+    /// <value>The release sqlite (Microsoft.Data.Sqlite) core downloads.</value>
+    [BindProperty]
+    public string ReleaseSqliteDataCoreDownloads { get; set; }
+
+    /// <summary>
     /// Called when [get].
     /// </summary>
     /// <returns>A Task representing the asynchronous operation.</returns>
@@ -379,17 +393,28 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
         ReleaseCoreSource = release.ZipballUrl;
         ReleaseCoreTitle = release.Name;
 
-        ReleaseMySqlCoreUrl = release.Assets[0].BrowserDownloadUrl;
-        ReleaseMySqlCoreDownloads = $"{release.Assets[0].DownloadCount} downloads";
+        // the packages by their name (YAF.<database>-v<version>.zip): a new package changes the order of the assets,
+        // since v4.1.0 YAF.SqliteData is the fourth asset and YAF.SqlServer the fifth
+        (ReleaseMySqlCoreUrl, ReleaseMySqlCoreDownloads) = GetCorePackage(release, "MySql");
+        (ReleaseMsSqlCoreUrl, ReleaseMsSqlCoreDownloads) = GetCorePackage(release, "SqlServer");
+        (ReleasePostgreSqlCoreUrl, ReleasePostgreSqlCoreDownloads) = GetCorePackage(release, "PostgreSQL");
+        (ReleaseSqliteCoreUrl, ReleaseSqliteCoreDownloads) = GetCorePackage(release, "Sqlite");
+        (ReleaseSqliteDataCoreUrl, ReleaseSqliteDataCoreDownloads) = GetCorePackage(release, "SqliteData");
+    }
 
-        ReleaseMsSqlCoreUrl = release.Assets[3].BrowserDownloadUrl;
-        ReleaseMsSqlCoreDownloads = $"{release.Assets[3].DownloadCount} downloads";
+    /// <summary>
+    /// Gets the download url and the download count of the v4 package of a database.
+    /// </summary>
+    /// <param name="release">The v4 release.</param>
+    /// <param name="database">The database part of the package name, e.g. SqlServer.</param>
+    /// <returns>The url and the downloads, both null if the release has no package for the database.</returns>
+    private static (string Url, string Downloads) GetCorePackage(Release release, string database)
+    {
+        // with the dash, YAF.Sqlite- doesn't find YAF.SqliteData-
+        var asset = release.Assets.FirstOrDefault(
+            a => a.Name.StartsWith($"YAF.{database}-", StringComparison.OrdinalIgnoreCase));
 
-        ReleasePostgreSqlCoreUrl = release.Assets[1].BrowserDownloadUrl;
-        ReleasePostgreSqlCoreDownloads = $"{release.Assets[1].DownloadCount} downloads";
-
-        ReleaseSqliteCoreUrl = release.Assets[2].BrowserDownloadUrl;
-        ReleaseSqliteCoreDownloads = $"{release.Assets[2].DownloadCount} downloads";
+        return asset == null ? (null, null) : (asset.BrowserDownloadUrl, $"{asset.DownloadCount} downloads");
     }
 
     /// <summary>
