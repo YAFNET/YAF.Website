@@ -4,6 +4,9 @@
 @{
     ViewData["Title"] = "Features";
 
+    // marks the features of the next release
+    const string New = " <span class=\"badge rounded-pill text-bg-success ms-1\">new in 4.2</span>";
+
     var categories = new (string Id, string Icon, string Title, string[] Items)[]
     {
         ("general", "fa-star", "General",
@@ -23,7 +26,8 @@
             "Unicode (UTF-8) encoding",
             "SEO friendly URLs and XML sitemap",
             "Great performance with built-in caching, even for large boards",
-            "Ready-made Docker images"
+            "Ready-made Docker images",
+            "<a href=\"https://github.com/YAFNET/YAFNET/wiki/Plugins\" target=\"_blank\">Plugins</a>: add your own pages and menu links without changing the forum" + New
         ]),
         ("databases", "fa-database", "Supported Databases",
         [
@@ -42,7 +46,9 @@
             "Active discussions, popular topics and forum statistics",
             "Real-time updates: new topics and posts appear without reloading the page, also for guests",
             "Forum jump and quick search",
-            "Mark topics or forums as read"
+            "Mark topics or forums as read",
+            "Calendar with the events of all forums by month" + New,
+            "Automatic locking of topics after days without a post or after they were solved" + New
         ]),
         ("topics", "fa-list-ul", "Topics",
         [
@@ -52,6 +58,10 @@
             "Visitors currently viewing a topic are shown",
             "New replies appear on the last page of an open topic without reloading",
             "Topic tools: edit, delete, move and lock",
+            "Merge and split topics" + New,
+            "Unread topics list, jump to the first unread post and mark topics as unread again" + New,
+            "Scheduled topics (publish later) and sticky topics with an end date" + New,
+            "Events in topics with a list of who is going and \"Add to calendar\" (iCalendar)" + New,
             "Printer friendly topic view",
             "Share or email a topic to a friend",
             "Subscribe to topics via email, RSS or Atom feed",
@@ -65,7 +75,8 @@
             "Mentions and quotes with real-time notifications",
             "Quick reply box for fast replies",
             "Post preview while writing",
-            "Message drafts are saved automatically",
+            "Drafts are saved automatically while you write (also the quick reply), restored when you come back and listed in \"My Drafts\"" + New,
+            "Wiki posts that all members can edit" + New,
             "Edit history: see all previous versions of a post",
             "Post reactions (like, love and more)",
             "Thanks system",
@@ -95,6 +106,7 @@
             "Who's online, with option to hide yourself",
             "Signatures",
             "Favorite topics list",
+            "Bookmarks for single posts with notes, listed in \"My Bookmarks\"" + New,
             "Reputation system with reputation bar",
             "Achievements (trophies) for posts, reactions and reputation, shown on the profile and up to 3 next to each post",
             "Medals for users and groups",
@@ -110,19 +122,22 @@
             "Email notifications for new posts in forums or topics",
             "Daily email digest",
             "Change user name, display name and email",
+            "Download my data: everything the forum keeps about you as a ZIP file" + New,
             "Delete your own account"
         ]),
         ("avatars", "fa-circle-user", "Avatars",
         [
             "Upload a custom avatar",
             "Admin-defined avatar galleries",
-            "Automatic text avatar with unique color and initials"
+            "Automatic text avatar with unique color and initials",
+            "Generated avatars in 7 more styles: identicon, pixel, marble, Bauhaus, rings, sunset and face" + New
         ]),
         ("account", "fa-id-card", "Accounts & Authentication",
         [
             "ASP.NET Core Identity",
             "Login with user name, display name or email",
             "Two-factor authentication (2FA)",
+            "Passkeys: sign in with fingerprint, face, device PIN or security key" + New,
             "Email verification and password reset",
             "Admin approval of new registrations",
             "Configurable password rules",
@@ -133,6 +148,7 @@
         [
             "Ban by IP address, email, user name, country or user agent",
             "Suspend users for a set time",
+            "Account lockout after failed logins, admins can unlock the account" + New,
             "Bad word replacement",
             "Moderators can view poster IP addresses",
             "IP information lookup",
@@ -142,6 +158,7 @@
         [
             "Spam word filter for posts",
             "Limit the number of links in posts for new users",
+            "Limits for new members: posts per day, no links, no private messages, no uploads" + New,
             "Reject bots on registration via StopForumSpam.com and BotScout.com",
             "Check IPs via AbuseIPDB",
             "Automatically ban the IP of detected bots",
@@ -152,6 +169,11 @@
             "Moderator control panel",
             "Unapproved posts queue",
             "Reported posts queue",
+            "Bulk approve and delete, author info with posts, member since, new member badge and IP" + New,
+            "Merge and split topics" + New,
+            "Warnings with points and automatic suspension" + New,
+            "Canned replies shared by the moderators" + New,
+            "Moderator notes on member profiles" + New,
             "Move topics",
             "Move, split and merge messages",
             "Restore deleted topics and posts",
@@ -160,6 +182,10 @@
         ("admin", "fa-gauge-high", "Administration",
         [
             "Web based admin control panel with board stats",
+            "Dashboard charts: posts and new topics of the last 30 days, most active forums" + New,
+            "Mail queue: mails are sent in the background and retried when the mail server fails or throttles" + New,
+            "Upload the board logo (also SVG) and create the favicon and app icons from it" + New,
+            "Visibility setting for custom profile fields" + New,
             "Board settings and host settings",
             "Edit, approve, suspend and delete user accounts",
             "Register users directly from the admin panel",
