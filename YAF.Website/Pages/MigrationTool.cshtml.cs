@@ -122,8 +122,6 @@ public void OnPost()
                 """,
                 string.Empty));
 
-        var reader = webConfig.CreateReader();
-
         // Select Membership Node
         var memberShipNode = webConfig.XPathSelectElement("/configuration/system.web/membership");
 
@@ -227,304 +225,8 @@ public void OnPost()
         rewriterNode3?.Attribute("type").Value = rewriterNode3.Attribute("type").Value
             .Replace("Intelligencia.UrlRewriter", "YAF.UrlRewriter");
 
-        // Update Depended Assembly
-        var assemblyBindingNode = webConfig.XPathSelectElement("/configuration/runtime");
-
-        var runtimeString = XElement.Parse(
-            """
-            <runtime>
-                <assemblyBinding xmlns="urn:schemas-microsoft-com:asm.v1">
-                  <probing privatePath="bin" />
-                 <dependentAssembly>
-            		<assemblyIdentity name="System.Diagnostics.DiagnosticSource" publicKeyToken="CC7B13FFCD2DDD51" culture="neutral"/>
-            	    <bindingRedirect oldVersion="0.0.0.0-11.0.0.0" newVersion="11.0.0.0"/>
-            	  </dependentAssembly>
-                  <dependentAssembly>
-                    <assemblyIdentity name="Newtonsoft.Json" publicKeyToken="30ad4fe6b2a6aeed" />
-                    <bindingRedirect oldVersion="0.0.0.0-13.0.0.0" newVersion="13.0.0.0" />
-                  </dependentAssembly>
-                  <dependentAssembly>
-                    <assemblyIdentity name="Microsoft.Bcl.AsyncInterfaces" publicKeyToken="cc7b13ffcd2ddd51"/>
-                    <bindingRedirect oldVersion="0.0.0.0-11.0.0.0" newVersion="11.0.0.0"/>
-                  </dependentAssembly>
-                  <dependentAssembly>
-                    <assemblyIdentity name="Microsoft.Owin.Security" publicKeyToken="31bf3856ad364e35" />
-                    <bindingRedirect oldVersion="0.0.0.0-4.2.3.0" newVersion="4.2.3.0" />
-                  </dependentAssembly>
-                  <dependentAssembly>
-                      <assemblyIdentity name="Microsoft.Owin.Security.Cookies" publicKeyToken="31BF3856AD364E35" culture="neutral"/>
-                      <bindingRedirect oldVersion="0.0.0.0-4.2.3.0" newVersion="4.2.3.0"/>
-                  </dependentAssembly>
-                  <dependentAssembly>
-                    <assemblyIdentity name="Microsoft.Owin" publicKeyToken="31bf3856ad364e35" />
-                    <bindingRedirect oldVersion="0.0.0.0-4.2.3.0" newVersion="4.2.3.0" />
-                  </dependentAssembly>
-                  <dependentAssembly>
-                    <assemblyIdentity name="Microsoft.Extensions.Primitives" publicKeyToken="ADB9793829DDAE60" culture="neutral"/>
-                    <bindingRedirect oldVersion="0.0.0.0-11.0.0.0" newVersion="11.0.0.0"/>
-                  </dependentAssembly>
-                  <dependentAssembly>
-                    <assemblyIdentity name="System.Runtime.CompilerServices.Unsafe" publicKeyToken="B03F5F7F11D50A3A" culture="neutral"/>
-                    <bindingRedirect oldVersion="0.0.0.0-6.0.2.0" newVersion="6.0.2.0"/>
-                  </dependentAssembly>
-                  <dependentAssembly>
-                    <assemblyIdentity name="System.Threading.Tasks.Extensions" publicKeyToken="cc7b13ffcd2ddd51"/>
-                    <bindingRedirect oldVersion="0.0.0.0-4.2.4.0" newVersion="4.2.4.0"/>
-                  </dependentAssembly>
-                  <dependentAssembly>
-                    <assemblyIdentity name="System.Memory" culture="neutral" publicKeyToken="cc7b13ffcd2ddd51" />
-                    <bindingRedirect oldVersion="0.0.0.0-11.0.0.0" newVersion="11.0.0.0" />
-                  </dependentAssembly>
-                  <dependentAssembly>
-                      <assemblyIdentity name="System.Buffers" culture="neutral" publicKeyToken="CC7B13FFCD2DDD51" />
-                      <bindingRedirect oldVersion="0.0.0.0-4.0.5.0" newVersion="4.0.5.0"  />
-                  </dependentAssembly>
-                </assemblyBinding>
-              </runtime>
-            """);
-
-        if (assemblyBindingNode != null)
-        {
-            var nsmgr = new XmlNamespaceManager(reader.NameTable);
-            nsmgr.AddNamespace("ab", "urn:schemas-microsoft-com:asm.v1");
-
-            var assemblybindings = webConfig.XPathSelectElement("/configuration/runtime/ab:assemblyBinding", nsmgr);
-
-            // Update Newtonsoft.Json
-            var newton = webConfig.XPathSelectElement("/configuration/runtime/ab:assemblyBinding/ab:dependentAssembly/ab:assemblyIdentity[@name='Newtonsoft.Json']", nsmgr);
-
-            if (newton != null)
-            {
-                var node = newton.NextNode;
-
-                var replaceNode = XElement.Parse("""<bindingRedirect oldVersion="0.0.0.0-13.0.0.0" newVersion="13.0.0.0" />""");
-
-                node.ReplaceWith(replaceNode);
-            }
-            else
-            {
-                var addNode = XElement.Parse("""
-                                             <dependentAssembly xmlns="urn:schemas-microsoft-com:asm.v1">
-                                                                                                        <assemblyIdentity name="Newtonsoft.Json" publicKeyToken="30ad4fe6b2a6aeed" />
-                                             <bindingRedirect oldVersion="0.0.0.0-13.0.0.0" newVersion="13.0.0.0" /></dependentAssembly>
-                                             """);
-
-                assemblybindings.Add(addNode);
-            }
-
-            // Update Microsoft.Bcl.AsyncInterfaces
-            var asyncInterfaces = webConfig.XPathSelectElement("/configuration/runtime/ab:assemblyBinding/ab:dependentAssembly/ab:assemblyIdentity[@name='Microsoft.Bcl.AsyncInterfaces']", nsmgr);
-
-            if (asyncInterfaces != null)
-            {
-                var node = asyncInterfaces.NextNode;
-
-                var replaceNode = XElement.Parse("""<bindingRedirect oldVersion="0.0.0.0-11.0.0.0" newVersion="11.0.0.0"/>""");
-
-                node.ReplaceWith(replaceNode);
-            }
-            else
-            {
-                var addNode = XElement.Parse("""
-                                             <dependentAssembly xmlns="urn:schemas-microsoft-com:asm.v1">
-                                               <assemblyIdentity name="Microsoft.Bcl.AsyncInterfaces" publicKeyToken="cc7b13ffcd2ddd51"/>
-                                               <bindingRedirect oldVersion="0.0.0.0-11.0.0.0" newVersion="11.0.0.0"/>
-                                             </dependentAssembly>
-                                             """);
-
-                assemblybindings.Add(addNode);
-            }
-
-            // Update Microsoft.Owin.Security
-            var owinSecurity = webConfig.XPathSelectElement("/configuration/runtime/ab:assemblyBinding/ab:dependentAssembly/ab:assemblyIdentity[@name='Microsoft.Owin.Security']", nsmgr);
-
-            if (owinSecurity != null)
-            {
-                var node = owinSecurity.NextNode;
-
-                var replaceNode = XElement.Parse("""<bindingRedirect oldVersion="0.0.0.0-4.2.3.0" newVersion="4.2.3.0" />""");
-
-                node.ReplaceWith(replaceNode);
-            }
-            else
-            {
-                var addNode = XElement.Parse("""
-                                             <dependentAssembly xmlns="urn:schemas-microsoft-com:asm.v1">
-                                                                                                <assemblyIdentity name="Microsoft.Owin.Security" publicKeyToken="31bf3856ad364e35" />
-                                                                                                <bindingRedirect oldVersion="0.0.0.0-4.2.3.0" newVersion="4.2.3.0" />
-                                                                                                </dependentAssembly>
-                                             """);
-
-                assemblybindings.Add(addNode);
-            }
-
-            // Update Microsoft.Owin
-            var owin = webConfig.XPathSelectElement("/configuration/runtime/ab:assemblyBinding/ab:dependentAssembly/ab:assemblyIdentity[@name='Microsoft.Owin']", nsmgr);
-
-            if (owin != null)
-            {
-                var node = owin.NextNode;
-
-                var replaceNode = XElement.Parse("""<bindingRedirect oldVersion="0.0.0.0-4.2.3.0" newVersion="4.2.3.0" />""");
-
-                node.ReplaceWith(replaceNode);
-            }
-            else
-            {
-                var addNode = XElement.Parse("""
-                                             <dependentAssembly xmlns="urn:schemas-microsoft-com:asm.v1">
-                                                                               <assemblyIdentity name="Microsoft.Owin" publicKeyToken="31bf3856ad364e35" />
-                                                                               <bindingRedirect oldVersion="0.0.0.0-4.2.3.0" newVersion="4.2.3.0" />
-                                                                                </dependentAssembly>
-                                             """);
-
-                assemblybindings.Add(addNode);
-            }
-
-            // Update Microsoft.Owin.Security.Cookies
-            var owinCookies = webConfig.XPathSelectElement("/configuration/runtime/ab:assemblyBinding/ab:dependentAssembly/ab:assemblyIdentity[@name='Microsoft.Owin.Security.Cookies']", nsmgr);
-
-            if (owinCookies != null)
-            {
-                var node = owinCookies.NextNode;
-
-                var replaceNode = XElement.Parse("""<bindingRedirect oldVersion="0.0.0.0-4.2.3.0" newVersion="4.2.3.0" />""");
-
-                node.ReplaceWith(replaceNode);
-            }
-            else
-            {
-                var addNode = XElement.Parse("""
-                                             <dependentAssembly xmlns="urn:schemas-microsoft-com:asm.v1">
-                                                                               <assemblyIdentity name="Microsoft.Owin.Security.Cookies" publicKeyToken="31bf3856ad364e35" />
-                                                                               <bindingRedirect oldVersion="0.0.0.0-4.2.3.0" newVersion="4.2.3.0" />
-                                                                                </dependentAssembly>
-                                             """);
-
-                assemblybindings.Add(addNode);
-            }
-
-            // Update Microsoft.Extensions.Primitives
-            var extensionPrimitives = webConfig.XPathSelectElement("/configuration/runtime/ab:assemblyBinding/ab:dependentAssembly/ab:assemblyIdentity[@name='Microsoft.Extensions.Primitives']", nsmgr);
-
-            if (extensionPrimitives != null)
-            {
-                var node = extensionPrimitives.NextNode;
-
-                var replaceNode = XElement.Parse("""<bindingRedirect oldVersion="0.0.0.0-11.0.0.0" newVersion="11.0.0.0"/>""");
-
-                node.ReplaceWith(replaceNode);
-            }
-            else
-            {
-                var addNode = XElement.Parse("""
-                                             <dependentAssembly xmlns="urn:schemas-microsoft-com:asm.v1">
-                                                                               <assemblyIdentity name="Microsoft.Extensions.Primitives" publicKeyToken="ADB9793829DDAE60" culture="neutral"/>
-                                                                               <bindingRedirect oldVersion="0.0.0.0-11.0.0.0" newVersion="11.0.0.0"/>
-                                                                                </dependentAssembly>
-                                             """);
-
-                assemblybindings.Add(addNode);
-            }
-
-            // Update System.Runtime.CompilerServices.Unsafe
-            var compilerUnsafe = webConfig.XPathSelectElement("/configuration/runtime/ab:assemblyBinding/ab:dependentAssembly/ab:assemblyIdentity[@name='System.Runtime.CompilerServices.Unsafe']", nsmgr);
-
-            if (compilerUnsafe != null)
-            {
-                var node = compilerUnsafe.NextNode;
-
-                var replaceNode = XElement.Parse("""<bindingRedirect oldVersion="0.0.0.0-6.0.3.0" newVersion="6.0.3.0"/>""");
-
-                node.ReplaceWith(replaceNode);
-            }
-            else
-            {
-                var addNode = XElement.Parse("""
-                                             <dependentAssembly xmlns="urn:schemas-microsoft-com:asm.v1">
-                                                                               <assemblyIdentity name="System.Runtime.CompilerServices.Unsafe" publicKeyToken="B03F5F7F11D50A3A" culture="neutral"/>
-                                                                               <bindingRedirect oldVersion="0.0.0.0-6.0.3.0" newVersion="6.0.3.0"/>
-                                                                                </dependentAssembly>
-                                             """);
-
-                assemblybindings.Add(addNode);
-            }
-
-            // Update System.Threading.Tasks.Extensions
-            var threadingTask = webConfig.XPathSelectElement("/configuration/runtime/ab:assemblyBinding/ab:dependentAssembly/ab:assemblyIdentity[@name='System.Threading.Tasks.Extensions']", nsmgr);
-
-            if (threadingTask != null)
-            {
-                var node = threadingTask.NextNode;
-
-                var replaceNode = XElement.Parse("""<bindingRedirect oldVersion="0.0.0.0-4.2.4.0" newVersion="4.2.4.0"/>""");
-
-                node.ReplaceWith(replaceNode);
-            }
-            else
-            {
-                var addNode = XElement.Parse("""
-                                             <dependentAssembly xmlns="urn:schemas-microsoft-com:asm.v1">
-                                                                               <assemblyIdentity name="System.Threading.Tasks.Extensions" publicKeyToken="cc7b13ffcd2ddd51"/>
-                                                                               <bindingRedirect oldVersion="0.0.0.0-4.2.4.0" newVersion="4.2.4.0"/>
-                                                                                </dependentAssembly>
-                                             """);
-
-                assemblybindings.Add(addNode);
-            }
-
-            // Update System.Memory
-            var systemMemory = webConfig.XPathSelectElement("/configuration/runtime/ab:assemblyBinding/ab:dependentAssembly/ab:assemblyIdentity[@name='System.Memory']", nsmgr);
-
-            if (systemMemory != null)
-            {
-                var node = systemMemory.NextNode;
-
-                var replaceNode = XElement.Parse("""<bindingRedirect oldVersion="0.0.0.0-11.0.0.0" newVersion="11.0.0.0" />""");
-
-                node.ReplaceWith(replaceNode);
-            }
-            else
-            {
-                var addNode = XElement.Parse("""
-                                             <dependentAssembly xmlns="urn:schemas-microsoft-com:asm.v1">
-                                                                               <assemblyIdentity name="System.Memory" culture="neutral" publicKeyToken="cc7b13ffcd2ddd51" />
-                                                                                 <bindingRedirect oldVersion="0.0.0.0-11.0.0.0" newVersion="11.0.0.0" />
-                                                                                </dependentAssembly>
-                                             """);
-
-                assemblybindings.Add(addNode);
-            }
-
-            // Add System.Diagnostics.DiagnosticSource
-            var systemDiagnosticSource = webConfig.XPathSelectElement("/configuration/runtime/ab:assemblyBinding/ab:dependentAssembly/ab:assemblyIdentity[@name='System.Diagnostics.DiagnosticSource']", nsmgr);
-
-            if (systemDiagnosticSource == null)
-            {
-                var addNode = XElement.Parse("""
-                                             <dependentAssembly xmlns="urn:schemas-microsoft-com:asm.v1">
-                                                                               <assemblyIdentity name="System.Diagnostics.DiagnosticSource" culture="neutral" publicKeyToken="CC7B13FFCD2DDD51" />
-                                                                                 <bindingRedirect oldVersion="0.0.0.0-11.0.0.0" newVersion="11.0.0.0" />
-                                                                                </dependentAssembly>
-                                             """);
-
-                assemblybindings.Add(addNode);
-            }
-            else
-            {
-                var node = systemDiagnosticSource.NextNode;
-
-                var replaceNode = XElement.Parse("""<bindingRedirect oldVersion="0.0.0.0-11.0.0.0" newVersion="11.0.0.0" />""");
-
-                node.ReplaceWith(replaceNode);
-            }
-        }
-        else
-        {
-            var systemWebNode = webConfig.XPathSelectElement("/configuration/system.web");
-
-            systemWebNode.AddAfterSelf(runtimeString);
-        }
+        // Update the binding redirects to the assemblies of the latest YAF.NET v3.x.x
+        UpdateAssemblyBindings(webConfig);
 
         // Change ResourceHandler
         var resourceHandlerNode = webConfig.XPathSelectElement(
@@ -776,12 +478,133 @@ public void OnPost()
             compilationNode?.Add(targetFramework);
         }
 
-        this.MergedOutput = webConfig.ToString().Replace(" xmlns=\"\"", string.Empty)
-            .Replace(" xmlns=\"urn:schemas-microsoft-com:asm.v1\"", string.Empty);
+        this.MergedOutput = webConfig.ToString().Replace(" xmlns=\"\"", string.Empty);
 
         if (appSettings.ToString().IsSet())
         {
             this.AppSettings = appSettings.ToString();
         }
+    }
+
+    /// <summary>
+    /// The binding redirects of the latest YAF.NET v3.x.x (the runtime section of its recommended.web.config): the
+    /// name, the public key token and the version of each assembly.
+    /// </summary>
+    private static readonly (string Name, string PublicKeyToken, string Version)[] AssemblyRedirects =
+    [
+        ("System.Diagnostics.DiagnosticSource", "cc7b13ffcd2ddd51", "11.0.0.1"),
+        ("Newtonsoft.Json", "30ad4fe6b2a6aeed", "13.0.0.0"),
+        ("Microsoft.Bcl.Memory", "cc7b13ffcd2ddd51", "11.0.0.1"),
+        ("Microsoft.Bcl.AsyncInterfaces", "cc7b13ffcd2ddd51", "11.0.0.1"),
+        ("System.Text.Json", "cc7b13ffcd2ddd51", "11.0.0.0"),
+        ("Microsoft.Owin", "31bf3856ad364e35", "4.2.3.0"),
+        ("Microsoft.Owin.Security", "31bf3856ad364e35", "4.2.3.0"),
+        ("Microsoft.Owin.Security.Cookies", "31bf3856ad364e35", "4.2.3.0"),
+        ("Microsoft.Owin.Security.OAuth", "31bf3856ad364e35", "4.2.3.0"),
+        ("Microsoft.Extensions.Primitives", "adb9793829ddae60", "11.0.0.1"),
+        ("Microsoft.Extensions.DependencyInjection.Abstractions", "adb9793829ddae60", "11.0.0.1"),
+        ("System.IO.Pipelines", "cc7b13ffcd2ddd51", "11.0.0.0"),
+        ("System.Runtime.CompilerServices.Unsafe", "b03f5f7f11d50a3a", "6.0.3.0"),
+        ("System.Threading.Tasks.Extensions", "cc7b13ffcd2ddd51", "4.2.4.0"),
+        ("System.Memory", "cc7b13ffcd2ddd51", "4.0.5.0"),
+        ("System.Buffers", "cc7b13ffcd2ddd51", "4.0.5.0")
+    ];
+
+    /// <summary>
+    /// The redirects of assemblies YAF.NET does not ship (anymore): they point to a missing version (e.g.
+    /// System.ValueTuple is part of the .NET Framework, a redirect to 4.0.5.0 broke System.Text.Json).
+    /// </summary>
+    private static readonly string[] RemovedAssemblyRedirects = ["System.ValueTuple"];
+
+    /// <summary>
+    /// Updates the binding redirects of the web.config: an existing redirect gets the version of the latest
+    /// YAF.NET v3.x.x, a missing one is added, the redirects of assemblies YAF.NET does not ship are removed.
+    /// </summary>
+    /// <param name="webConfig">The web.config.</param>
+    private static void UpdateAssemblyBindings(XDocument webConfig)
+    {
+        // the redirects are only used in this namespace
+        XNamespace ns = "urn:schemas-microsoft-com:asm.v1";
+
+        var configuration = webConfig.Root!;
+
+        var runtime = configuration.Element("runtime");
+
+        if (runtime is null)
+        {
+            runtime = new XElement("runtime");
+
+            var systemWeb = configuration.Element("system.web");
+
+            if (systemWeb is null)
+            {
+                configuration.Add(runtime);
+            }
+            else
+            {
+                systemWeb.AddAfterSelf(runtime);
+            }
+        }
+
+        var assemblyBinding = runtime.Element(ns + "assemblyBinding");
+
+        if (assemblyBinding is null)
+        {
+            assemblyBinding = new XElement(ns + "assemblyBinding", new XElement(ns + "probing", new XAttribute("privatePath", "bin")));
+
+            runtime.Add(assemblyBinding);
+        }
+
+        foreach (var name in RemovedAssemblyRedirects)
+        {
+            FindDependentAssemblies(runtime, ns, name).Remove();
+        }
+
+        foreach (var (name, publicKeyToken, version) in AssemblyRedirects)
+        {
+            var existing = FindDependentAssemblies(runtime, ns, name).ToList();
+
+            var redirect = new XElement(
+                ns + "bindingRedirect",
+                new XAttribute("oldVersion", $"0.0.0.0-{version}"),
+                new XAttribute("newVersion", version));
+
+            if (existing.Count == 0)
+            {
+                assemblyBinding.Add(
+                    new XElement(
+                        ns + "dependentAssembly",
+                        new XElement(
+                            ns + "assemblyIdentity",
+                            new XAttribute("name", name),
+                            new XAttribute("publicKeyToken", publicKeyToken),
+                            new XAttribute("culture", "neutral")),
+                        redirect));
+
+                continue;
+            }
+
+            // a second entry of the same assembly is removed, the first one gets the new version
+            existing.Skip(1).Remove();
+
+            existing[0].Elements(ns + "bindingRedirect").Remove();
+            existing[0].Add(redirect);
+        }
+    }
+
+    /// <summary>
+    /// Finds the dependentAssembly entries of an assembly.
+    /// </summary>
+    /// <param name="runtime">The runtime section.</param>
+    /// <param name="ns">The namespace of the assembly bindings.</param>
+    /// <param name="name">The name of the assembly.</param>
+    /// <returns>The entries.</returns>
+    private static IEnumerable<XElement> FindDependentAssemblies(XElement runtime, XNamespace ns, string name)
+    {
+        return runtime.Elements(ns + "assemblyBinding").Elements(ns + "dependentAssembly").Where(
+            x => string.Equals(
+                (string)x.Element(ns + "assemblyIdentity")?.Attribute("name"),
+                name,
+                StringComparison.OrdinalIgnoreCase));
     }
 }
