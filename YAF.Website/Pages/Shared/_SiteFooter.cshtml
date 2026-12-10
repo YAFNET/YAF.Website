@@ -7,7 +7,9 @@
     <div class="container">
         <div class="row g-4">
             <div class="col-12 col-lg-5">
-                <img class="mb-2" src="~/Forums/images/Logos/YAFLogo.svg" alt="YetAnotherForum.NET" height="48">
+                <div class="mb-2" role="img" aria-label="YetAnotherForum.NET">
+                    @await Html.PartialAsync("/Pages/Shared/_YafLogo.cshtml", "site-footer-logo", new ViewDataDictionary(ViewData) { ["LogoHeight"] = "48px" })
+                </div>
                 <p class="small text-body-secondary mb-0">
                     YAF.NET is an open source .NET forum project.
                 </p>
