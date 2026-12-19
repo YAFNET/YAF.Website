@@ -112,35 +112,38 @@
                     }
                     else
                     {
-                        var avatarUrl = Current.Get<IAvatars>().GetAvatarUrlForCurrentUser();
+	                    @if (currentArea != "Forums")
+	                    {
+		                    var avatarUrl = Current.Get<IAvatars>().GetAvatarUrlForCurrentUser();
 
-                        <div class="dropdown">
-                            <button class="btn btn-link nav-link dropdown-toggle d-flex align-items-center gap-2" type="button"
-                                    id="siteUserDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                                @if (avatarUrl.IsSet())
-                                {
-                                    <img src="@avatarUrl" alt="" class="rounded-circle" width="32" height="32">
-                                }
-                                else
-                                {
-                                    <i class="fa-solid fa-circle-user fa-2x" aria-hidden="true"></i>
-                                }
-                                <span class="fw-bold">@Current.PageUser.DisplayOrUserName()</span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="siteUserDropdown">
-                                <li>
-                                    <a class="dropdown-item" href="@Url.Page(ForumPages.MyAccount.GetPageName(), new { area = "Forums" })">
-                                        My Account
-                                    </a>
-                                </li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <button type="button" class="dropdown-item" onclick="LogOutClick()">
-                                        Log out
-                                    </button>
-                                </li>
-                            </ul>
-                        </div>
+		                    <div class="dropdown">
+			                    <button class="btn btn-link nav-link dropdown-toggle d-flex align-items-center gap-2" type="button"
+			                            id="siteUserDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+				                    @if (avatarUrl.IsSet())
+				                    {
+					                    <img src="@avatarUrl" alt="" class="rounded-circle" width="32" height="32">
+				                    }
+				                    else
+				                    {
+					                    <i class="fa-solid fa-circle-user fa-2x" aria-hidden="true"></i>
+				                    }
+				                    <span class="fw-bold">@Current.PageUser.DisplayOrUserName()</span>
+			                    </button>
+			                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="siteUserDropdown">
+				                    <li>
+					                    <a class="dropdown-item" href="@Url.Page(ForumPages.MyAccount.GetPageName(), new { area = "Forums" })">
+						                    My Account
+					                    </a>
+				                    </li>
+				                    <li><hr class="dropdown-divider"></li>
+				                    <li>
+					                    <button type="button" class="dropdown-item" onclick="LogOutClick()">
+						                    Log out
+					                    </button>
+				                    </li>
+			                    </ul>
+		                    </div>
+	                    }
                     }
                 </div>
             </div>
