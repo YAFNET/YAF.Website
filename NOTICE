@@ -1,0 +1,28 @@
+YAF.NET Website
+Copyright (C) 2003-2005 Bjørnar Henden
+Copyright (C) 2006-2013 Jaben Cargman
+Copyright (C) 2014-2026 Ingo Herbote
+https://www.yetanotherforum.net/
+
+YAF.NET Website is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+===============================================================================
+Third-party components
+===============================================================================
+
+This product includes the third-party components listed below. They stay under
+their own licenses. The referenced NuGet packages are not listed (see the license
+of each package), the components that are part of YAF.NET are listed in its NOTICE
+file: https://github.com/YAFNET/YAFNET/blob/master/NOTICE
+
+GeoIP.dat
+  This product includes GeoLite2 data created by MaxMind, available from
+  https://www.maxmind.com
+
+Font Awesome Free
+  Copyright (c) Fonticons, Inc. (https://fontawesome.com)
+  Icons: CC BY 4.0, fonts: SIL OFL 1.1, code: MIT License
+
+CodeMirror
+  Copyright (C) 2018-2021 Marijn Haverbeke and others
+  MIT License
