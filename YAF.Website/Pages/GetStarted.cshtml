@@ -70,6 +70,7 @@ services:
       - yaf-uploads:/app/wwwroot/uploads
       - yaf-images:/app/wwwroot/images
       - yaf-backups:/app/App_Data/Backups
+      - yaf-keys:/root/.aspnet/DataProtection-Keys
     ports:
       - "8001:89"
     networks:
@@ -79,7 +80,8 @@ volumes:
   sqlite-data:
   yaf-uploads:
   yaf-images:
-  yaf-backups:</code></pre>
+  yaf-backups:
+  yaf-keys:</code></pre>
     </div>
 
     <!-- SQL Server -->
@@ -109,6 +111,7 @@ services:
       - yaf-uploads:/app/wwwroot/uploads
       - yaf-images:/app/wwwroot/images
       - yaf-backups:/app/App_Data/Backups
+      - yaf-keys:/root/.aspnet/DataProtection-Keys
     ports:
       - "8001:89"
     networks:
@@ -166,7 +169,8 @@ volumes:
   mssql-data:
   yaf-uploads:
   yaf-images:
-  yaf-backups:</code></pre>
+  yaf-backups:
+  yaf-keys:</code></pre>
         <p>Save the init script as <code>docker/yaf-sqlserver/create-db.sh</code> next to the compose file:</p>
         <pre class="p-3 rounded"><code class="language-yaml">#!/bin/bash
 set -e
@@ -210,6 +214,7 @@ services:
       - yaf-uploads:/app/wwwroot/uploads
       - yaf-images:/app/wwwroot/images
       - yaf-backups:/app/App_Data/Backups
+      - yaf-keys:/root/.aspnet/DataProtection-Keys
     ports:
       - "8001:89"
     networks:
@@ -250,7 +255,8 @@ volumes:
   mysql-data:
   yaf-uploads:
   yaf-images:
-  yaf-backups:</code></pre>
+  yaf-backups:
+  yaf-keys:</code></pre>
         <p>Save the init script as <code>docker/yaf-mysql/create-db.sh</code> next to the compose file:</p>
         <pre class="p-3 rounded"><code class="language-yaml">#!/bin/bash
 set -e
@@ -288,6 +294,7 @@ services:
       - yaf-uploads:/app/wwwroot/uploads
       - yaf-images:/app/wwwroot/images
       - yaf-backups:/app/App_Data/Backups
+      - yaf-keys:/root/.aspnet/DataProtection-Keys
     ports:
       - "8001:89"
     networks:
@@ -329,7 +336,8 @@ volumes:
   postgresql-data:
   yaf-uploads:
   yaf-images:
-  yaf-backups:</code></pre>
+  yaf-backups:
+  yaf-keys:</code></pre>
         <p>Save the init script as <code>docker/yaf-postgresql/create-db.sh</code> next to the compose file:</p>
 <pre class="p-3 rounded"><code>#!/bin/sh
 set -e
@@ -353,11 +361,16 @@ psql -h "postgres-db" -U postgres \
         <li>the database (<code>sqlite-data</code>, <code>mssql-data</code>, <code>mysql-data</code> or <code>postgresql-data</code>),</li>
         <li><code>yaf-uploads</code>: the uploaded files (attachments),</li>
         <li><code>yaf-images</code>: avatars, logos, category, forum and medal images,</li>
-        <li><code>yaf-backups</code>: the database backups of <em>Admin &gt; Database &gt; Backup</em> (with SQL Server shared with the database container, because SQL Server writes the backup file itself).</li>
+        <li><code>yaf-backups</code>: the database backups of <em>Admin &gt; Database &gt; Backup</em> (with SQL Server shared with the database container, because SQL Server writes the backup file itself),</li>
+        <li><code>yaf-keys</code>: the keys that protect the login cookies.</li>
     </ul>
 </div>
 <div class="alert alert-warning">
     <h4 class="alert-heading">Updating an older compose file?</h4>
+    <p>
+        Compose files from before YAF.NET v4.2.3 don't have the <code>yaf-keys</code> volume, so every update logs out all users.
+        Add it to the <code>yafnet</code> service and to the <code>volumes</code> at the end of the file as shown above.
+    </p>
     <p class="mb-0">
         Compose files from before YAF.NET v4.0.12 stored the uploads and images inside the container, an update deleted them.
         Copy them out of the running container first (<code>docker cp yafnet:/app/wwwroot/uploads ./uploads</code>, the same for <code>images</code>),
@@ -423,6 +436,10 @@ psql -h "postgres-db" -U postgres \
             <tr>
                 <td><code>docker compose logs -f yafnet</code></td>
                 <td>Show the forum log output</td>
+            </tr>
+            <tr>
+                <td><code>docker compose ps</code></td>
+                <td>Show the containers and if the forum is <code>healthy</code> (since v4.2.3, the forum and its database answer; also at <code>/health</code> for your own monitoring)</td>
             </tr>
             <tr>
                 <td><code>docker compose down</code></td>
