@@ -15,6 +15,7 @@
 @model YAF.Types.Modals.LoginModal
 
 @inject BoardContext Current
+@inject ILinkBuilder LinkBuilder
 
 
 <div id="LoginBox" class="modal fade" role="dialog" aria-labelledby="Login" aria-hidden="true">
@@ -69,7 +70,7 @@
                                 <a button-style="Secondary"
                                    button-size="Small"
                                    Icon="key"
-                                   href="@Html.Raw(Current.Get<ILinkBuilder>().GetLink(ForumPages.Account_ForgotPassword))"
+                                   href="@Html.Raw(LinkBuilder.GetLink(ForumPages.Account_ForgotPassword))"
                                    text-localized-tag="LOSTPASSWORD"></a>
                             </div>
                         </div>
@@ -90,7 +91,7 @@
                     <a button-size="Small"
                        button-style="OutlineSecondary"
                        Icon="user-plus"
-                       href="@Html.Raw(Current.Get<ILinkBuilder>().GetLink(Current.BoardSettings.ShowRulesForRegistration ? ForumPages.Privacy : ForumPages.Account_Register))"
+                       href="@Html.Raw(LinkBuilder.GetLink(Current.BoardSettings.ShowRulesForRegistration ? ForumPages.Privacy : ForumPages.Account_Register))"
                        text-localized-tag="REGISTER_INSTEAD"></a>
                 </div>
             }

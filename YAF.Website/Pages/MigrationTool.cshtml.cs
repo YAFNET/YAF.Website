@@ -26,7 +26,6 @@ using System.Xml.XPath;
 
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-using YAF.Core.Context;
 using YAF.Types.Extensions;
 
 namespace YAF.Website.Pages;
@@ -34,17 +33,23 @@ namespace YAF.Website.Pages;
 /// <summary>
 /// Class MigrationToolModel.
 /// Implements the <see cref="PageModel" />
-/// Implements the <see cref="YAF.Types.Interfaces.IHaveServiceLocator" />
 /// </summary>
 /// <seealso cref="PageModel" />
-/// <seealso cref="YAF.Types.Interfaces.IHaveServiceLocator" />
-public class MigrationToolModel : PageModel, IHaveServiceLocator
+public class MigrationToolModel : PageModel
 {
     /// <summary>
-    /// Gets the service locator.
+    /// The logger.
     /// </summary>
-    /// <value>The service locator.</value>
-    public IServiceLocator ServiceLocator => BoardContext.Current.ServiceLocator;
+    private readonly ILogger<MigrationToolModel> logger;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MigrationToolModel"/> class.
+    /// </summary>
+    /// <param name="logger">The logger.</param>
+    public MigrationToolModel(ILogger<MigrationToolModel> logger)
+    {
+        this.logger = logger;
+    }
 
     /// <summary>
     /// Gets or sets the import.
@@ -96,7 +101,7 @@ public void OnPost()
         {
             this.ErrorMessage = exception.Message;
 
-            BoardContext.Current?.Get<ILogger<MigrationToolModel>>().Log(
+            this.logger.Log(
                     null,
                     "web.config Migration",
                     $"{this.Import}+++{exception.Source}",

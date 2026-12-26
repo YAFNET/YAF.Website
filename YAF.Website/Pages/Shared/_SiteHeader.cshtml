@@ -6,6 +6,7 @@
 @using YAF.Types.Interfaces.Services
 
 @inject BoardContext Current
+@inject IAvatars Avatars
 
 @{
     var currentArea = ViewContext.RouteData.Values["area"] as string ?? string.Empty;
@@ -114,7 +115,7 @@
                     {
 	                    @if (currentArea != "Forums")
 	                    {
-		                    var avatarUrl = Current.Get<IAvatars>().GetAvatarUrlForCurrentUser();
+		                    var avatarUrl = Avatars.GetAvatarUrlForCurrentUser();
 
 		                    <div class="dropdown">
 			                    <button class="btn btn-link nav-link dropdown-toggle d-flex align-items-center gap-2" type="button"

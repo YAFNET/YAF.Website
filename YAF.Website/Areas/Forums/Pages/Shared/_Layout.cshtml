@@ -1,5 +1,3 @@
-@using Microsoft.AspNetCore.Http
-@using YAF.Configuration
 @using YAF.Core.Context
 @using YAF.Web.HtmlHelpers
 @using YAF.Types.Interfaces
@@ -12,6 +10,9 @@
 @using YAF.Web.Extensions
 
 @inject BoardContext Current
+@inject ITheme Theme
+@inject ILocalization Localization
+@inject IPermissions Permissions
 
 @{
 	ViewBag.ForumCss = Current.CurrentForumPage.IsAdminPage ? "forum-admin.min" : "forum.min";
@@ -24,7 +25,7 @@
 	<meta charset="utf-8"/>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 	<title>@Html.Raw(Current.CurrentForumPage.GeneratePageTitle())</title>
-	<link rel="stylesheet" href="@Html.Raw($"{Current.Get<ITheme>().BuildThemePath("bootstrap-forum.min.css")}?v={ViewBag.CdvVersion}")"
+	<link rel="stylesheet" href="@Html.Raw($"{Theme.BuildThemePath("bootstrap-forum.min.css")}?v={ViewBag.CdvVersion}")"
 	      type="text/css"/>
 	<link rel="stylesheet"
 	      href="~/css/@Html.Raw($"{ViewBag.ForumCss}.css?v={ViewBag.CdvVersion}")"/>
@@ -81,7 +82,7 @@
 
         <breadcrumb></breadcrumb>
 
-        @if (Current.Get<BoardSettings>().BoardAnnouncement.IsSet())
+        @if (Current.BoardSettings.BoardAnnouncement.IsSet())
         {
             @await Html.PartialAsync("_BoardAnnouncement")
         }
@@ -95,13 +96,13 @@
         <!-- Modal placeholder -->
         <div id="modal-placeholder"></div>
 
-        @if (!Current.Get<IHttpContextAccessor>().HttpContext.Request.Cookies.ContainsKey("YAF-AcceptCookies") &&
-             Current.Get<BoardSettings>().ShowCookieConsent)
+        @if (!Context.Request.Cookies.ContainsKey("YAF-AcceptCookies") &&
+             Current.BoardSettings.ShowCookieConsent)
         {
             @await Html.PartialAsync("_CookieConsent")
         }
 
-        @if (Current.Get<BoardSettings>().ShowScrollBackToTopButton)
+        @if (Current.BoardSettings.ShowScrollBackToTopButton)
         {
             @await Html.PartialAsync("_ScrollTop")
         }
@@ -114,21 +115,19 @@
 @* reading offline: the watched topics are saved in the browser, a text written offline is saved as a draft later *@
 @if (!Current.IsGuest)
 {
-    var localization = Current.Get<ILocalization>();
-
     <div id="OfflineReading" hidden
          data-user-id="@Current.PageUserID"
          data-topics-url="@Url.Action("Topics", "Offline")"
-         data-title="@localization.GetText("OFFLINE", "TITLE")"
-         data-info="@localization.GetText("OFFLINE", "INFO")"
-         data-copy="@localization.GetText("OFFLINE", "COPY")"
-         data-retry="@localization.GetText("OFFLINE", "RETRY")"
-         data-save="@localization.GetText("OFFLINE", "SAVE")"
-         data-remove="@localization.GetText("OFFLINE", "REMOVE")"
-         data-saved="@localization.GetText("OFFLINE", "SAVED")"
-         data-removed="@localization.GetText("OFFLINE", "REMOVED")"
-         data-kept="@localization.GetText("OFFLINE", "KEPT")"
-         data-synced="@localization.GetText("OFFLINE", "SYNCED")"></div>
+         data-title="@Localization.GetText("OFFLINE", "TITLE")"
+         data-info="@Localization.GetText("OFFLINE", "INFO")"
+         data-copy="@Localization.GetText("OFFLINE", "COPY")"
+         data-retry="@Localization.GetText("OFFLINE", "RETRY")"
+         data-save="@Localization.GetText("OFFLINE", "SAVE")"
+         data-remove="@Localization.GetText("OFFLINE", "REMOVE")"
+         data-saved="@Localization.GetText("OFFLINE", "SAVED")"
+         data-removed="@Localization.GetText("OFFLINE", "REMOVED")"
+         data-kept="@Localization.GetText("OFFLINE", "KEPT")"
+         data-synced="@Localization.GetText("OFFLINE", "SYNCED")"></div>
 }
 
     <script src="~/js/forumExtensions.min.js" asp-append-version="true"></script>
@@ -146,7 +145,7 @@
 }
 
 <script>
-    @if (Current.Get<IPermissions>().Check(Current.BoardSettings.ProfileViewPermissions) || Current.BoardSettings.EnableUserInfoHoverCards)
+    @if (Permissions.Check(Current.BoardSettings.ProfileViewPermissions) || Current.BoardSettings.EnableUserInfoHoverCards)
     {
         @Html.Raw(JsAndCssHelper.CompressJavaScript(JavaScriptBlocks.HoverCardJs()))
     }

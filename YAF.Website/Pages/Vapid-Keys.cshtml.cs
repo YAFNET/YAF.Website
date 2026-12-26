@@ -21,9 +21,7 @@
 
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-using WebEssentials.AspNetCore.Pwa.WebPush;
-
-using YAF.Core.Context;
+using YAF.Core.WebPush;
 
 namespace YAF.Website.Pages;
 
@@ -31,20 +29,13 @@ namespace YAF.Website.Pages;
 /// Vapid Keys Generator Page Model
 /// </summary>
 /// <seealso cref="Microsoft.AspNetCore.Mvc.RazorPages.PageModel" />
-/// <seealso cref="YAF.Types.Interfaces.IHaveServiceLocator" />
-public class VapidKeysModel : PageModel, IHaveServiceLocator
+public class VapidKeysModel : PageModel
 {
     [BindProperty]
     public string PublicKey { get; set; }
 
     [BindProperty]
     public string PrivateKey { get; set; }
-
-    /// <summary>
-    /// Gets the service locator.
-    /// </summary>
-    /// <value>The service locator.</value>
-    public IServiceLocator ServiceLocator => BoardContext.Current.ServiceLocator;
 
     /// <summary>
     /// Called when [post].

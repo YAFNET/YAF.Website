@@ -23,7 +23,6 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 using Octokit;
 
-using YAF.Core.Context;
 using YAF.Types.Extensions;
 
 namespace YAF.Website.Pages;
@@ -31,18 +30,11 @@ namespace YAF.Website.Pages;
 /// <summary>
 /// Class DownloadsModel.
 /// Implements the <see cref="PageModel" />
-/// Implements the <see cref="YAF.Types.Interfaces.IHaveServiceLocator" />
 /// </summary>
 /// <seealso cref="PageModel" />
-/// <seealso cref="YAF.Types.Interfaces.IHaveServiceLocator" />
-public class DownloadsModel : PageModel, IHaveServiceLocator
+/// <param name="dataCache">The data cache (the releases of GitHub).</param>
+public class DownloadsModel(IDataCache dataCache) : PageModel
 {
-    /// <summary>
-    /// Gets the service locator.
-    /// </summary>
-    /// <value>The service locator.</value>
-    public IServiceLocator ServiceLocator => BoardContext.Current.ServiceLocator;
-
     /// <summary>
     /// Gets or sets the release DNN install.
     /// </summary>
@@ -340,12 +332,12 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
         var releases = new List<Release>();
         var sampleAppReleases = new List<Release>();
 
-        if (this.Get<IDataCache>().Get("ReleaseNetCore") == null)
+        if (dataCache.Get("ReleaseNetCore") == null)
         {
             releases = [.. await githubClient.Repository.Release.GetAll("YAFNET", "YAFNET")];
         }
 
-        if (this.Get<IDataCache>().Get("SampleApplicationRelease") == null)
+        if (dataCache.Get("SampleApplicationRelease") == null)
         {
             sampleAppReleases = [.. await githubClient.Repository.Release.GetAll("YAFNET", "YAF.SampleWebApplication")];
         }
@@ -376,15 +368,15 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
     {
         Release release;
 
-        if (this.Get<IDataCache>().Get("ReleaseNetCore") == null)
+        if (dataCache.Get("ReleaseNetCore") == null)
         {
             release = releases.First(r => r.TagName.StartsWith("v4") && !r.Prerelease);
 
-            this.Get<IDataCache>().Set("ReleaseNetCore", release);
+            dataCache.Set("ReleaseNetCore", release);
         }
         else
         {
-            release = this.Get<IDataCache>().Get("ReleaseNetCore").ToType<Release>();
+            release = dataCache.Get("ReleaseNetCore").ToType<Release>();
         }
 
         ReleaseCoreSource = release.ZipballUrl;
@@ -422,14 +414,14 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
     {
         Release release;
 
-        if (this.Get<IDataCache>().Get("Release") == null)
+        if (dataCache.Get("Release") == null)
         {
             release = releases.First(r => r.TagName.StartsWith("v3") && !r.Prerelease);
-            this.Get<IDataCache>().Set("Release", release);
+            dataCache.Set("Release", release);
         }
         else
         {
-            release = this.Get<IDataCache>().Get("Release").ToType<Release>();
+            release = dataCache.Get("Release").ToType<Release>();
         }
 
         ReleaseMySqlInstall = release.Assets[1].BrowserDownloadUrl;
@@ -449,14 +441,14 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
     {
         Release release;
 
-        if (this.Get<IDataCache>().Get("Release") == null)
+        if (dataCache.Get("Release") == null)
         {
             release = releases.First(r => r.TagName.StartsWith("v3") && !r.Prerelease);
-            this.Get<IDataCache>().Set("Release", release);
+            dataCache.Set("Release", release);
         }
         else
         {
-            release = this.Get<IDataCache>().Get("Release").ToType<Release>();
+            release = dataCache.Get("Release").ToType<Release>();
         }
 
         ReleaseMsSqlInstall = release.Assets[6].BrowserDownloadUrl;
@@ -473,14 +465,14 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
     {
         Release release;
 
-        if (this.Get<IDataCache>().Get("Release") == null)
+        if (dataCache.Get("Release") == null)
         {
             release = releases.First(r => r.TagName.StartsWith("v3") && !r.Prerelease);
-            this.Get<IDataCache>().Set("Release", release);
+            dataCache.Set("Release", release);
         }
         else
         {
-            release = this.Get<IDataCache>().Get("Release").ToType<Release>();
+            release = dataCache.Get("Release").ToType<Release>();
         }
 
         ReleaseSqliteInstall = release.Assets[5].BrowserDownloadUrl;
@@ -497,14 +489,14 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
     {
         Release release;
 
-        if (this.Get<IDataCache>().Get("Release") == null)
+        if (dataCache.Get("Release") == null)
         {
             release = releases.First(r => r.TagName.StartsWith("v3") && !r.Prerelease);
-            this.Get<IDataCache>().Set("Release", release);
+            dataCache.Set("Release", release);
         }
         else
         {
-            release = this.Get<IDataCache>().Get("Release").ToType<Release>();
+            release = dataCache.Get("Release").ToType<Release>();
         }
 
         ReleasePostgreSqlInstall = release.Assets[3].BrowserDownloadUrl;
@@ -521,14 +513,14 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
     {
         Release dnnRelease;
 
-        if (this.Get<IDataCache>().Get("DnnRelease") == null)
+        if (dataCache.Get("DnnRelease") == null)
         {
             dnnRelease = await githubClient.Repository.Release.GetLatest("YAFNET", "YAFNET-DNN");
-            this.Get<IDataCache>().Set("DnnRelease", dnnRelease);
+            dataCache.Set("DnnRelease", dnnRelease);
         }
         else
         {
-            dnnRelease = this.Get<IDataCache>().Get("DnnRelease").ToType<Release>();
+            dnnRelease = dataCache.Get("DnnRelease").ToType<Release>();
         }
 
         ReleaseDnnInstall = dnnRelease.Assets[1].BrowserDownloadUrl;
@@ -544,7 +536,7 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
     {
         Release mojoPortalRelease;
 
-        if (this.Get<IDataCache>().Get("MojoPortalRelease") == null)
+        if (dataCache.Get("MojoPortalRelease") == null)
         {
             try
             {
@@ -556,11 +548,11 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
                 return;
             }
 
-            this.Get<IDataCache>().Set("MojoPortalRelease", mojoPortalRelease);
+            dataCache.Set("MojoPortalRelease", mojoPortalRelease);
         }
         else
         {
-            mojoPortalRelease = this.Get<IDataCache>().Get("MojoPortalRelease").ToType<Release>();
+            mojoPortalRelease = dataCache.Get("MojoPortalRelease").ToType<Release>();
         }
 
         ReleaseMojoPortalTitle = mojoPortalRelease.Name;
@@ -588,15 +580,15 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
     {
         Release release;
 
-        if (this.Get<IDataCache>().Get("SampleApplicationRelease") == null)
+        if (dataCache.Get("SampleApplicationRelease") == null)
         {
             release = sampleAppReleases.First(r => r.TagName.StartsWith("v3") && !r.Prerelease);
 
-            this.Get<IDataCache>().Set("SampleApplicationRelease", release);
+            dataCache.Set("SampleApplicationRelease", release);
         }
         else
         {
-            release = this.Get<IDataCache>().Get("SampleApplicationRelease").ToType<Release>();
+            release = dataCache.Get("SampleApplicationRelease").ToType<Release>();
         }
 
         ReleaseSampleApplication = release.ZipballUrl;
@@ -612,15 +604,15 @@ public class DownloadsModel : PageModel, IHaveServiceLocator
     {
         Release release;
 
-        if (this.Get<IDataCache>().Get("SampleAppRelease") == null)
+        if (dataCache.Get("SampleAppRelease") == null)
         {
             release = sampleAppReleases.First(r => r.TagName.StartsWith("v4") && !r.Prerelease);
 
-            this.Get<IDataCache>().Set("SampleAppRelease", release);
+            dataCache.Set("SampleAppRelease", release);
         }
         else
         {
-            release = this.Get<IDataCache>().Get("SampleAppRelease").ToType<Release>();
+            release = dataCache.Get("SampleAppRelease").ToType<Release>();
         }
 
         ReleaseSampleApp = release.ZipballUrl;

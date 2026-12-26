@@ -21,7 +21,6 @@
 
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-using YAF.Core.Context;
 using YAF.WebSite.Utilities;
 
 namespace YAF.Website.Pages;
@@ -29,11 +28,9 @@ namespace YAF.Website.Pages;
 /// <summary>
 /// Class KeyModel.
 /// Implements the <see cref="PageModel" />
-/// Implements the <see cref="YAF.Types.Interfaces.IHaveServiceLocator" />
 /// </summary>
 /// <seealso cref="PageModel" />
-/// <seealso cref="YAF.Types.Interfaces.IHaveServiceLocator" />
-public class KeyModel : PageModel, IHaveServiceLocator
+public class KeyModel : PageModel
 {
     /// <summary>
     /// Gets or sets the output key.
@@ -41,12 +38,6 @@ public class KeyModel : PageModel, IHaveServiceLocator
     /// <value>The output key.</value>
     [BindProperty]
     public string OutputKey { get; set; }
-
-    /// <summary>
-    /// Gets the service locator.
-    /// </summary>
-    /// <value>The service locator.</value>
-    public IServiceLocator ServiceLocator => BoardContext.Current.ServiceLocator;
 
     /// <summary>
     /// Called when [post].
